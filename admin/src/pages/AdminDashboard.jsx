@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PostEditor from '../components/PostEditor';
+import MediaCropControl from '../components/MediaCropControl';
 import Icon from '../components/Icon';
 import { getAllEntries, deleteEntry, uploadImage } from '../shared/services/journalService';
 import { getQuote, saveQuote } from '../shared/services/quoteService';
 import { signOutUser } from '../shared/services/authService';
-import { FiLogOut, FiFilter, FiImage, FiX, FiPlus, FiEdit2, FiTrash2, FiGrid, FiList, FiChevronDown, FiSearch } from 'react-icons/fi';
+import { FiLogOut, FiFilter, FiImage, FiX, FiPlus, FiEdit2, FiTrash2, FiGrid, FiList, FiSearch, FiSliders, FiMessageSquare, FiSave } from 'react-icons/fi';
 import { format } from 'date-fns';
 import useAuth from '../shared/hooks/useAuth';
 import { getPublicMediaSettings, saveMediaSettings } from '../shared/services/mediaSettingsService';
@@ -31,6 +32,7 @@ const TEXTURE_OPTIONS = [
 ];
 
 const FRAME_OPTIONS = [
+  { value: 'none', label: 'No frame' },
   { value: 'polaroid', label: 'Polaroid' },
   { value: 'border', label: 'Border' },
   { value: 'double', label: 'Double' },
@@ -46,6 +48,7 @@ const FRAME_SIZE_OPTIONS = [
   { value: 'md', label: 'Medium' },
   { value: 'lg', label: 'Large' },
   { value: 'xl', label: 'Full width' },
+  { value: 'custom', label: 'Custom dimensions' },
 ];
 
 const AdminDashboard = () => {
@@ -66,15 +69,22 @@ const AdminDashboard = () => {
         paperColor: '#f8f5f0',
         dividerColor: '#c8c4bc',
         mediaFrame: 'polaroid',
-        frameSize: 'md'
+        frameSize: 'md',
+        mediaWidth: 90,
+        mediaScale: 90,
+        mediaAspectRatio: '32 / 9',
+        mediaZoom: 1,
+        mediaCropX: 50,
+        mediaCropY: 50
     });
+    const [globalCropFiles, setGlobalCropFiles] = useState([]);
     const [settingsSaving, setSettingsSaving] = useState(false);
     const [showFilters, setShowFilters] = useState(false);
     const [viewMode, setViewMode] = useState('list');
     const [settingsTab, setSettingsTab] = useState('styles'); // 'styles' | 'quote'
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const filtersRef = useRef(null);
+    const settingsTouchStart = useRef(null);
     const { user, loading: authLoading } = useAuth();
     const [filters, setFilters] = useState({
         year: '',
@@ -133,7 +143,13 @@ const AdminDashboard = () => {
                     paperColor: settings.paperColor || '#f8f5f0',
                     dividerColor: settings.dividerColor || '#c8c4bc',
                     mediaFrame: settings.mediaFrame || 'polaroid',
-                    frameSize: settings.frameSize || 'md'
+                    frameSize: settings.frameSize || 'md',
+                    mediaWidth: settings.mediaScale || (settings.mediaWidth ? Math.min(100, Math.round(settings.mediaWidth > 100 ? settings.mediaWidth / 10 : settings.mediaWidth)) : 75),
+                    mediaScale: settings.mediaScale || 75,
+                    mediaAspectRatio: settings.mediaAspectRatio || '32 / 9',
+                    mediaZoom: settings.mediaZoom || 1,
+                    mediaCropX: settings.mediaCropX ?? 50,
+                    mediaCropY: settings.mediaCropY ?? 50
                 });
             }
         } catch (error) {
@@ -313,6 +329,22 @@ const AdminDashboard = () => {
         }));
     };
 
+    const handleSettingsTouchStart = (event) => {
+        const touch = event.touches[0];
+        settingsTouchStart.current = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const handleSettingsTouchEnd = (event) => {
+        if (!settingsTouchStart.current) return;
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - settingsTouchStart.current.x;
+        const deltaY = touch.clientY - settingsTouchStart.current.y;
+        if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            setSettingsTab(deltaX < 0 ? 'quote' : 'styles');
+        }
+        settingsTouchStart.current = null;
+    };
+
     const getPostPrivacy = (post) => {
         if (['public', 'link', 'private', 'draft', 'hidden'].includes(post.privacy)) return post.privacy;
         return post.isPublished ? 'public' : 'draft';
@@ -332,26 +364,19 @@ const AdminDashboard = () => {
                     <p className="admin-hero-subtitle">Manage your writing</p>
                 </div>
                 <div className="admin-hero-actions">
-                    <button 
-                        type="button" 
-                        className="btn-secondary btn-mobile-toggle"
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        aria-label="Toggle menu"
-                    >
-                        <FiChevronDown className={`menu-arrow ${mobileMenuOpen ? 'open' : ''}`} />
-                    </button>
-                    <div className={`admin-hero-actions-inner ${mobileMenuOpen ? 'visible' : ''}`}>
-                        <button type="button" className="btn-secondary" onClick={handleLogout}>
+                    <div className="admin-hero-actions-inner">
+                        <button type="button" className="btn-secondary" onClick={handleLogout} aria-label="Log out" title="Log out">
                             <FiLogOut />
                             <span className="btn-label">Log out</span>
                         </button>
                         <button 
                             type="button"
                             className="btn-primary"
+                            aria-label="New entry"
+                            title="New entry"
                             onClick={() => {
                                 setEditingPost(null);
                                 setShowEditor(true);
-                                setMobileMenuOpen(false);
                             }}
                         >
                             <FiPlus />
@@ -601,28 +626,41 @@ const AdminDashboard = () => {
                 </div>
                 <div className="admin-panel admin-settings-panel">
                     <div className="panel-header">
-                        <h3>Dashboard Settings</h3>
-                        <span className="panel-note">Configure styles and quotes here.</span>
+                        <h3>Settings</h3>
+                        <span className="panel-note">Journal appearance and homepage quote</span>
                     </div>
-                    <div className="settings-tabs" style={{ display: 'flex', borderBottom: '2px solid var(--border-light)', marginBottom: '16px' }}>
+                    <div className="settings-tabs" role="tablist" aria-label="Dashboard settings">
                         <button
                             type="button"
                             className={`settings-tab-btn ${settingsTab === 'styles' ? 'active' : ''}`}
                             onClick={() => setSettingsTab('styles')}
-                            style={{ flex: 1, background: 'transparent', border: 'none', borderBottom: settingsTab === 'styles' ? '3px solid var(--accent)' : 'none', padding: '10px', fontFamily: 'var(--font-hand)', fontSize: '18px', fontWeight: 'bold', color: settingsTab === 'styles' ? 'var(--accent)' : 'var(--text-muted)', cursor: 'pointer' }}
+                            aria-label="Journal styles"
+                            aria-selected={settingsTab === 'styles'}
+                            role="tab"
+                            title="Journal styles"
                         >
-                            Journal Styles
+                            <FiSliders aria-hidden="true" />
+                            <span>Styles</span>
                         </button>
                         <button
                             type="button"
                             className={`settings-tab-btn ${settingsTab === 'quote' ? 'active' : ''}`}
                             onClick={() => setSettingsTab('quote')}
-                            style={{ flex: 1, background: 'transparent', border: 'none', borderBottom: settingsTab === 'quote' ? '3px solid var(--accent)' : 'none', padding: '10px', fontFamily: 'var(--font-hand)', fontSize: '18px', fontWeight: 'bold', color: settingsTab === 'quote' ? 'var(--accent)' : 'var(--text-muted)', cursor: 'pointer' }}
+                            aria-label="Homepage quote"
+                            aria-selected={settingsTab === 'quote'}
+                            role="tab"
+                            title="Homepage quote"
                         >
-                            Homepage Quote
+                            <FiMessageSquare aria-hidden="true" />
+                            <span>Quote</span>
                         </button>
                     </div>
 
+                    <div
+                        className="settings-slider-area"
+                        onTouchStart={handleSettingsTouchStart}
+                        onTouchEnd={handleSettingsTouchEnd}
+                    >
                     {settingsTab === 'styles' && (
                         <form className="media-settings-form" onSubmit={handleSaveSettings}>
                             <label>
@@ -704,8 +742,20 @@ const AdminDashboard = () => {
                                     ))}
                                 </select>
                             </label>
-                            <button type="submit" className="btn-primary" style={{ marginTop: '8px', width: '100%', padding: '6px 12px', fontSize: '12px' }} disabled={settingsSaving}>
-                                {settingsSaving ? 'Saving...' : 'Save Settings'}
+                            {settingsForm.frameSize === 'custom' && <>
+                                <label className="media-size-control"><span>Default display size <b>{settingsForm.mediaScale || 75}%</b></span><input type="range" min="35" max="100" step="1" value={settingsForm.mediaScale || 75} onChange={(e) => setSettingsForm(prev => ({ ...prev, mediaWidth: Number(e.target.value), mediaScale: Number(e.target.value) }))} /></label>
+                                <label className="global-crop-upload">Choose preview image(s)<input type="file" accept="image/*" multiple onChange={(e) => setGlobalCropFiles(Array.from(e.target.files || []))} /></label>
+                                <MediaCropControl
+                                    file={globalCropFiles}
+                                    cropX={settingsForm.mediaCropX}
+                                    cropY={settingsForm.mediaCropY}
+                                    zoom={settingsForm.mediaZoom}
+                                    aspectRatio={settingsForm.mediaAspectRatio}
+                                    onChange={(patch) => setSettingsForm(prev => ({ ...prev, ...patch }))}
+                                />
+                            </>}
+                            <button type="submit" className="btn-primary settings-save-btn" disabled={settingsSaving}>
+                                <FiSave aria-hidden="true" /> {settingsSaving ? 'Saving…' : 'Save'}
                             </button>
                         </form>
                     )}
@@ -778,11 +828,12 @@ const AdminDashboard = () => {
                                     </label>
                                 </>
                             )}
-                            <button type="submit" className="btn-primary" style={{ marginTop: '16px', width: '100%' }} disabled={quoteSaving}>
-                                {quoteSaving ? 'Saving...' : 'Save Quote'}
+                            <button type="submit" className="btn-primary settings-save-btn" disabled={quoteSaving}>
+                                <FiSave aria-hidden="true" /> {quoteSaving ? 'Saving…' : 'Save'}
                             </button>
                         </form>
                     )}
+                    </div>
                 </div>
             </section>
 

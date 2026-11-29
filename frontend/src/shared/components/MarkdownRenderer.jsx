@@ -85,7 +85,7 @@ const getQuoteStyleClass = (style) => {
   return `quote-style-${style}`;
 };
 
-const MarkdownContent = ({ content, className, customBlockMap, consumedLines, contentLines, options }) => {
+const MarkdownContent = ({ content, className, customBlockMap, consumedLines, contentLines, options, mediaProps = {} }) => {
   if (!content) return null;
 
   const elements = [];
@@ -151,10 +151,9 @@ const MarkdownContent = ({ content, className, customBlockMap, consumedLines, co
                 </a>
               );
             },
-            img: ({ node, src, alt, ...props }) => (
+            img: ({ node, src, alt }) => (
               <span className="markdown-image-wrapper">
-                <img {...props} src={src} alt={alt || ''} className="markdown-image" />
-                {alt && <em className="markdown-image-caption">{alt}</em>}
+                <MediaCard src={src} alt={alt || 'Inline image'} caption={alt || undefined} {...mediaProps} />
               </span>
             ),
             ul: ({ node, children, ...props }) => {
@@ -249,7 +248,7 @@ const MarkdownContent = ({ content, className, customBlockMap, consumedLines, co
                 <MediaCard
                   src={block.src}
                   alt="YouTube video"
-                  className="dotted-frame"
+                  {...mediaProps}
                 />
               </div>
             );
@@ -265,7 +264,7 @@ const MarkdownContent = ({ content, className, customBlockMap, consumedLines, co
                 <MediaCard
                   src={block.src}
                   alt="Embedded media"
-                  className="dotted-frame"
+                  {...mediaProps}
                 />
               </div>
             );
@@ -277,7 +276,7 @@ const MarkdownContent = ({ content, className, customBlockMap, consumedLines, co
                 src={block.src}
                 alt={block.caption || 'Image'}
                 caption={block.caption || undefined}
-                className="polaroid-card"
+                {...mediaProps}
               />
             </div>
           );
@@ -298,7 +297,7 @@ const MarkdownContent = ({ content, className, customBlockMap, consumedLines, co
   return <>{elements}</>;
 };
 
-const MarkdownRenderer = ({ content, className = '', bulletStyle, quoteStyle }) => {
+const MarkdownRenderer = ({ content, className = '', bulletStyle, quoteStyle, mediaProps = {} }) => {
   // Always process content through the preprocessing pipeline
   const { processedContent, customBlocks } = useMemo(() => {
     if (!content) return { processedContent: '', customBlocks: [] };
@@ -339,6 +338,7 @@ const MarkdownRenderer = ({ content, className = '', bulletStyle, quoteStyle }) 
         consumedLines={consumedLines}
         contentLines={contentLines}
         options={options}
+        mediaProps={mediaProps}
       />
     </MarkdownErrorBoundary>
   );

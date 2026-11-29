@@ -6,6 +6,11 @@ const FALLBACK_IMAGE = '/images/posts/fallback.svg';
 const MediaCard = ({ src, alt, caption, className = '', 
   frame = 'polaroid', 
   frameSize = 'md',
+  customWidth,
+  customAspectRatio = '4 / 3',
+  customZoom = 1,
+  cropX = 50,
+  cropY = 50,
   texture = 'none' }) => {
   const [safeSrc, setSafeSrc] = useState('');
 
@@ -50,13 +55,14 @@ const MediaCard = ({ src, alt, caption, className = '',
           allow="encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
+          style={frameSize === 'custom' ? { width: '100%', height: '100%' } : undefined}
         />
       );
     }
     
     if (mediaType === 'video') {
       return (
-        <video controls playsInline preload="metadata" onError={handleError}>
+        <video controls playsInline preload="metadata" onError={handleError} style={frameSize === 'custom' ? { width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${cropX}% ${cropY}%`, transform: `scale(${customZoom})` } : undefined}>
           <source src={safeSrc} type="video/mp4" />
           <source src={safeSrc} type="video/webm" />
           Your browser does not support the video tag.
@@ -64,14 +70,20 @@ const MediaCard = ({ src, alt, caption, className = '',
       );
     }
 
-    return <img src={safeSrc} alt={alt || ''} onError={handleError} />;
+    return <img src={safeSrc} alt={alt || ''} onError={handleError} style={frameSize === 'custom' ? { width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${cropX}% ${cropY}%`, transform: `scale(${customZoom})` } : undefined} />;
   };
 
   const frameClass = frame && frame !== 'none' ? `media-frame-${frame}` : '';
   const sizeClass = frameSize ? `media-frame-${frameSize}` : '';
+  const customStyle = frameSize === 'custom' ? {
+    '--custom-media-width': `${customWidth > 100 ? Math.min(100, Math.round(customWidth / 10)) : (customWidth || 75)}%`,
+    '--media-crop-position': `${cropX}% ${cropY}%`,
+    aspectRatio: customAspectRatio,
+    maxWidth: '100%',
+  } : undefined;
 
   return (
-    <div className={`media-card ${className} ${frameClass} ${sizeClass}`.trim()}>
+    <div className={`media-card ${className} ${frameClass} ${frameSize === 'custom' ? 'media-frame-custom' : sizeClass}`.trim()} style={customStyle}>
       {renderMedia()}
       {caption && <div className="media-caption">{caption}</div>}
     </div>

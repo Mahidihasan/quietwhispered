@@ -83,7 +83,7 @@ const Entry = ({ post, mediaSettings: propSettings }) => {
 
       {shouldShowCover && (
         <div className={`entry-media ${activeTexture !== 'none' ? `texture-${activeTexture}` : ''}`}>
-          <MediaCard src={coverImage} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} texture={activeTexture} />
+          <MediaCard src={coverImage} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} customWidth={post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth} customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio} customZoom={post.mediaZoom || mediaSettings?.mediaZoom} cropX={post.mediaCropX ?? mediaSettings?.mediaCropX} cropY={post.mediaCropY ?? mediaSettings?.mediaCropY} texture={activeTexture} />
         </div>
       )}
 
@@ -97,12 +97,21 @@ const Entry = ({ post, mediaSettings: propSettings }) => {
           className="entry-paragraph" 
           bulletStyle={post.bulletStyle}
           quoteStyle={post.quoteStyle}
+          mediaProps={{
+            frame: activeFrame,
+            frameSize: activeFrameSize,
+            customWidth: post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth,
+            customAspectRatio: post.mediaAspectRatio || mediaSettings?.mediaAspectRatio,
+            customZoom: post.mediaZoom || mediaSettings?.mediaZoom,
+            cropX: post.mediaCropX ?? mediaSettings?.mediaCropX,
+            cropY: post.mediaCropY ?? mediaSettings?.mediaCropY,
+          }}
         />
       </div>
 
       {videoUrl && post.type === 'video' && !videoAlreadyInContent && (
         <div className="entry-media">
-          <MediaCard src={videoUrl} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} texture={activeTexture} />
+          <MediaCard src={videoUrl} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} customWidth={post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth} customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio} customZoom={post.mediaZoom || mediaSettings?.mediaZoom} cropX={post.mediaCropX ?? mediaSettings?.mediaCropX} cropY={post.mediaCropY ?? mediaSettings?.mediaCropY} texture={activeTexture} />
         </div>
       )}
 

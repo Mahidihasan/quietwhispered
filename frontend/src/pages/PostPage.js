@@ -225,12 +225,12 @@ const PostPage = ({ standalone = false }) => {
 
                 {shouldShowCover && (
                     <div className="post-media">
-                        <MediaCard src={coverUrl} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} texture={activeTexture} />
+                        <MediaCard src={coverUrl} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} customWidth={post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth} customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio} customZoom={post.mediaZoom || mediaSettings?.mediaZoom} cropX={post.mediaCropX ?? mediaSettings?.mediaCropX} cropY={post.mediaCropY ?? mediaSettings?.mediaCropY} texture={activeTexture} />
                     </div>
                 )}
                 {post.youtubeEmbedUrl && (
                     <div className="post-media">
-                        <MediaCard src={post.youtubeEmbedUrl} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} texture={activeTexture} />
+                        <MediaCard src={post.youtubeEmbedUrl} alt={post.title} frame={activeFrame} frameSize={activeFrameSize} customWidth={post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth} customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio} customZoom={post.mediaZoom || mediaSettings?.mediaZoom} cropX={post.mediaCropX ?? mediaSettings?.mediaCropX} cropY={post.mediaCropY ?? mediaSettings?.mediaCropY} texture={activeTexture} />
                     </div>
                 )}
 
@@ -243,6 +243,15 @@ const PostPage = ({ standalone = false }) => {
                       content={post.content} 
                       bulletStyle={post.bulletStyle}
                       quoteStyle={post.quoteStyle}
+                      mediaProps={{
+                        frame: activeFrame,
+                        frameSize: activeFrameSize,
+                        customWidth: post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth,
+                        customAspectRatio: post.mediaAspectRatio || mediaSettings?.mediaAspectRatio,
+                        customZoom: post.mediaZoom || mediaSettings?.mediaZoom,
+                        cropX: post.mediaCropX ?? mediaSettings?.mediaCropX,
+                        cropY: post.mediaCropY ?? mediaSettings?.mediaCropY,
+                      }}
                     />
                 </div>
 

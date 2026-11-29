@@ -232,7 +232,7 @@ const EntryPreview = ({ post, mediaSettings }) => {
 
       {shouldShowCover && (
         <div className={`entry-media ${activeTexture !== 'none' ? `texture-${activeTexture}` : ''}`}>
-          <MediaCard src={coverImage} alt={post.title || 'Preview cover'} frame={activeFrame} frameSize={activeFrameSize} texture={activeTexture} />
+          <MediaCard src={coverImage} alt={post.title || 'Preview cover'} frame={activeFrame} frameSize={activeFrameSize} customWidth={post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth} customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio} customZoom={post.mediaZoom || mediaSettings?.mediaZoom} cropX={post.mediaCropX ?? mediaSettings?.mediaCropX} cropY={post.mediaCropY ?? mediaSettings?.mediaCropY} texture={activeTexture} />
         </div>
       )}
 
@@ -264,7 +264,13 @@ const EntryPreview = ({ post, mediaSettings }) => {
                   src={block.src}
                   alt={block.caption || post.title || 'inline media'}
                   caption={!isVideo ? block.caption : undefined}
-                  className={!isVideo ? 'polaroid-card' : 'dotted-frame'}
+                  frame={activeFrame}
+                  frameSize={activeFrameSize}
+                  customWidth={post.mediaScale || mediaSettings?.mediaScale || mediaSettings?.mediaWidth}
+                  customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio}
+                  customZoom={post.mediaZoom || mediaSettings?.mediaZoom}
+                  cropX={post.mediaCropX ?? mediaSettings?.mediaCropX}
+                  cropY={post.mediaCropY ?? mediaSettings?.mediaCropY}
                 />
               </div>
             );
@@ -282,7 +288,7 @@ const EntryPreview = ({ post, mediaSettings }) => {
 
       {videoUrl && post.type === 'video' && (
         <div className="entry-media">
-          <MediaCard src={videoUrl} alt={post.title || 'Video preview'} frame={activeFrame} frameSize={activeFrameSize} texture={activeTexture} />
+          <MediaCard src={videoUrl} alt={post.title || 'Video preview'} frame={activeFrame} frameSize={activeFrameSize} customWidth={post.mediaScale || post.mediaWidth || mediaSettings?.mediaScale || mediaSettings?.mediaWidth} customAspectRatio={post.mediaAspectRatio || mediaSettings?.mediaAspectRatio} customZoom={post.mediaZoom || mediaSettings?.mediaZoom} cropX={post.mediaCropX ?? mediaSettings?.mediaCropX} cropY={post.mediaCropY ?? mediaSettings?.mediaCropY} texture={activeTexture} />
         </div>
       )}
 

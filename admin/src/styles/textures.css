@@ -343,26 +343,113 @@
    ══════════════════════════════════════════════════════════ */
 .media-settings-panel {
   background: var(--bg-secondary);
-  border: 2px solid var(--border);
-  padding: 18px 20px;
+  border: 1px solid var(--border-light);
+  padding: 18px;
   position: relative;
-  border-radius: 5px;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(40, 35, 28, 0.045);
 }
 
 .media-settings-panel .panel-header {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--cg-light);
+  gap: 3px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .media-settings-panel .panel-header h3 {
   margin: 0;
-  font-family: var(--font-hand);
-  font-size: 18px;
-  padding-left: 10px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  padding-left: 0;
+}
+
+.admin-settings-panel .panel-note {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.settings-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 3px;
+  width: fit-content;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 7px;
+}
+
+.settings-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 12px var(--font-sans);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.settings-tab-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.settings-tab-btn.active {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  box-shadow: 0 1px 3px rgba(40, 35, 28, 0.12);
+}
+
+.settings-slider-area {
+  min-width: 0;
+}
+
+.settings-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.settings-save-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (min-width: 1025px) {
+  .admin-settings-panel {
+    position: sticky;
+    top: 20px;
+  }
+
+  .media-settings-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 14px;
+  }
+
+  .media-settings-form label:nth-child(2) {
+    grid-row: span 2;
+  }
+
+  .media-settings-form .settings-save-btn {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Compact and minimal media settings form */

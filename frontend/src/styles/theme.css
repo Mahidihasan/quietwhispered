@@ -172,6 +172,19 @@
 /* Root elements — allow page to scroll freely (no overflow constraints) */
 html,
 body,
+/* Prevent mobile browsers from painting a blue tap highlight while reading. */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Touchscreens can keep :hover active after a tap; entries should stay neutral. */
+@media (hover: none) {
+  .entry:hover {
+    transform: none;
+    border-color: inherit;
+  }
+}
+
 #root {
   width: 100%;
   min-height: 100%;
@@ -1313,6 +1326,19 @@ a:hover {
   box-shadow: 4px 4px 0 var(--cg-shadow-med);
   margin: 0 auto !important;
   transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.media-card.media-frame-custom {
+  width: var(--custom-media-width, 100%) !important;
+  max-width: 100% !important;
+}
+
+.media-card.media-frame-custom img,
+.media-card.media-frame-custom video,
+.media-card.media-frame-custom iframe {
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: var(--media-crop-position, 50% 50%) !important;
 }
 
 .media-card:hover {
@@ -4744,3 +4770,23 @@ a:hover {
     padding: 16px 14px;
   }
 }
+
+.post-media .media-card.media-frame-custom,
+.video-preview .media-card.media-frame-custom {
+  width: var(--custom-media-width, 100%) !important;
+  max-width: 100% !important;
+}
+
+.post-media .media-card.media-frame-custom img,
+.post-media .media-card.media-frame-custom video,
+.post-media .media-card.media-frame-custom iframe,
+.video-preview .media-card.media-frame-custom img,
+.video-preview .media-card.media-frame-custom video,
+.video-preview .media-card.media-frame-custom iframe {
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: var(--media-crop-position, 50% 50%) !important;
+}
+
+.media-card.media-frame-custom { width: var(--custom-media-width, 75%) !important; max-width: 100% !important; }
+.media-card.media-frame-custom img, .media-card.media-frame-custom video, .media-card.media-frame-custom iframe { height: 100% !important; object-fit: cover !important; }

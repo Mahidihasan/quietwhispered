@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { createEntry, updateEntry, uploadImage } from '../shared/services/journalService';
 import MediaCard from '../shared/components/MediaCard.jsx';
+import MediaCropControl from './MediaCropControl.jsx';
 import ThinkerLoader from '../shared/components/ThinkerLoader';
 import EntryPreview from '../shared/components/EntryPreview.jsx';
 import Icon from './Icon';
@@ -104,6 +105,7 @@ const TEXTURE_OPTIONS = [
 ];
 
 const FRAME_OPTIONS = [
+  { value: 'none', label: 'No frame' },
   { value: 'polaroid', label: 'Polaroid' }, { value: 'border', label: 'Border' },
   { value: 'double', label: 'Double' }, { value: 'shadow', label: 'Shadow' },
   { value: 'vintage', label: 'Vintage' }, { value: 'minimal', label: 'Minimal' },
@@ -113,6 +115,7 @@ const FRAME_OPTIONS = [
 const FRAME_SIZE_OPTIONS = [
   { value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' },
   { value: 'lg', label: 'Large' }, { value: 'xl', label: 'Full width' },
+  { value: 'custom', label: 'Custom dimensions' },
 ];
 
 // ── Sidebar Accordion Section Component ──
@@ -138,7 +141,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
         coverImage: '', youtubeEmbedUrl: '', spotifyUrl: '', customAudioUrl: '',
         mood: '', imageUrls: [], lineHeight: 1.75, paperTexture: 'none',
         paperColor: '#f8f5f0', dividerColor: '#c8c4bc', mediaFrame: 'polaroid',
-        frameSize: 'md', weather: '', energyLevel: 3, isFavorite: false,
+        frameSize: 'md', mediaWidth: 90, mediaAspectRatio: '32 / 9', mediaZoom: 1, mediaCropX: 50, mediaCropY: 50, weather: '', energyLevel: 3, isFavorite: false,
         isPinned: false, privacy: 'public', sleepQuality: ''
     });
     const [tagInput, setTagInput] = useState('');
@@ -228,7 +231,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                 imageUrls: post.imageUrls || [], lineHeight: Number(post.lineHeight) || 1.75,
                 paperTexture: post.paperTexture || 'none', paperColor: post.paperColor || '#f8f5f0',
                 dividerColor: post.dividerColor || '#c8c4bc', mediaFrame: post.mediaFrame || 'polaroid',
-                frameSize: post.frameSize || 'md', weather: post.weather || '',
+                frameSize: post.frameSize || 'md', mediaWidth: post.mediaScale || (post.mediaWidth ? Math.min(100, Math.round(post.mediaWidth > 100 ? post.mediaWidth / 10 : post.mediaWidth)) : 90), mediaAspectRatio: post.mediaAspectRatio || '32 / 9', mediaZoom: post.mediaZoom || 1, mediaCropX: post.mediaCropX ?? 50, mediaCropY: post.mediaCropY ?? 50, weather: post.weather || '',
                 energyLevel: post.energyLevel !== undefined ? Number(post.energyLevel) : 3,
                 isFavorite: post.isFavorite || false, isPinned: post.isPinned || false,
                 privacy: post.privacy || (post.isPublished === false ? 'draft' : 'public'),
@@ -241,6 +244,10 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
             const savedFont = post.bodyFont || post.titleFont || post.font || 'Special Elite';
             setSelectedTitleFont(savedFont);
             setSelectedBodyFont(savedFont);
+        } else {
+            setFormData(prev => ({ ...prev, mediaFrame: 'polaroid', frameSize: 'md', mediaWidth: 90, mediaAspectRatio: '32 / 9', mediaZoom: 1, mediaCropX: 50, mediaCropY: 50, coverImage: '', imageUrls: [] }));
+            setImageUrls([]);
+            setCoverFile(null);
         }
     }, [post]);
 
@@ -322,7 +329,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                 titleFont: selectedTitleFont, bodyFont: selectedBodyFont, font: selectedTitleFont,
                 paperTexture: formData.paperTexture || 'none', paperColor: formData.paperColor || '#f8f5f0',
                 dividerColor: formData.dividerColor || '#c8c4bc', mediaFrame: formData.mediaFrame || 'polaroid',
-                frameSize: formData.frameSize || 'md', weather: formData.weather || '',
+                frameSize: formData.frameSize || 'md', mediaScale: formData.frameSize === 'custom' ? Number(formData.mediaWidth) || 75 : null, mediaAspectRatio: formData.frameSize === 'custom' ? formData.mediaAspectRatio : null, mediaZoom: formData.frameSize === 'custom' ? Number(formData.mediaZoom) || 1 : null, mediaCropX: formData.frameSize === 'custom' ? Number(formData.mediaCropX ?? 50) : null, mediaCropY: formData.frameSize === 'custom' ? Number(formData.mediaCropY ?? 50) : null, weather: formData.weather || '',
                 energyLevel: Number(formData.energyLevel) || 3, isFavorite: !!formData.isFavorite,
                 isPinned: !!formData.isPinned, privacy: formData.privacy || 'public',
                 sleepQuality: formData.sleepQuality || '',
@@ -421,6 +428,25 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
         setSidebarSection(prev => prev === section ? null : section);
     }, []);
 
+    const entryImageCandidates = (() => {
+        const candidates = [];
+        if (coverFile) candidates.push({ file: coverFile, label: 'Cover image' });
+        else if (formData.coverImage) candidates.push({ src: formData.coverImage, label: 'Cover image' });
+
+        const inlineImages = [...(imageUrls || []), ...(formData.imageUrls || [])];
+        const content = String(formData.content || '');
+        for (const match of content.matchAll(/\[image:([^\]|]+)(?:\|[^\]]*)?\]/g)) inlineImages.push(match[1]);
+        for (const match of content.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) inlineImages.push(match[1]);
+        const seen = new Set(candidates.map((candidate) => candidate.src || candidate.file?.name));
+        for (const image of inlineImages) {
+            if (typeof image !== 'string' || !image.trim() || seen.has(image.trim())) continue;
+            const src = image.trim();
+            seen.add(src);
+            candidates.push({ src, label: `Entry image ${candidates.length + 1}` });
+        }
+        return candidates;
+    })();
+
     return (
         <div className="post-editor-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
             <div className="post-editor-modal" onClick={(e) => e.stopPropagation()}>
@@ -490,7 +516,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                             <div className="post-editor-preview">
                                 {formData.content ? (
                                     <div className="preview-content-wrapper">
-                                        <EntryPreview post={{ ...formData, titleSize, bodySize, lineHeight, titleFont: selectedTitleFont, bodyFont: selectedBodyFont, font: selectedTitleFont, type: formData.youtubeEmbedUrl ? 'video' : (coverFile || formData.coverImage) ? 'image' : 'story', customAudioUrl: audioFile ? audioPreviewUrl : (formData.customAudioUrl || '') }} mediaSettings={mediaSettings} />
+                                        <EntryPreview post={{ ...formData, mediaScale: formData.frameSize === 'custom' ? formData.mediaWidth : undefined, mediaWidth: undefined, mediaAspectRatio: formData.frameSize === 'custom' ? formData.mediaAspectRatio : undefined, mediaZoom: formData.frameSize === 'custom' ? formData.mediaZoom : undefined, mediaCropX: formData.frameSize === 'custom' ? formData.mediaCropX : undefined, mediaCropY: formData.frameSize === 'custom' ? formData.mediaCropY : undefined, titleSize, bodySize, lineHeight, titleFont: selectedTitleFont, bodyFont: selectedBodyFont, font: selectedTitleFont, type: formData.youtubeEmbedUrl ? 'video' : (coverFile || formData.coverImage) ? 'image' : 'story', customAudioUrl: audioFile ? audioPreviewUrl : (formData.customAudioUrl || '') }} mediaSettings={mediaSettings} />
                                     </div>
                                 ) : (
                                     <div className="preview-empty">
@@ -673,18 +699,6 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                                 <label>Paper color</label>
                                 <input type="color" value={formData.paperColor} onChange={(e) => setFormData(prev => ({ ...prev, paperColor: e.target.value }))} style={{ width: '100%', height: '32px', padding: 0, border: '1px solid var(--cg-light)', cursor: 'pointer', borderRadius: '4px' }} />
                             </div>
-                            <div className="sidebar-field-row">
-                                <label>Frame</label>
-                                <select name="mediaFrame" value={formData.mediaFrame} onChange={handleChange}>
-                                    {FRAME_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                                </select>
-                            </div>
-                            <div className="sidebar-field-row">
-                                <label>Frame size</label>
-                                <select name="frameSize" value={formData.frameSize} onChange={handleChange}>
-                                    {FRAME_SIZE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                                </select>
-                            </div>
                         </AccordionSection>
 
                         {/* Media */}
@@ -694,6 +708,21 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                             isOpen={sidebarSection === 'media'} 
                             onToggle={() => toggleSection('media')}
                         >
+                            <div className="sidebar-field-row"><label>Frame</label><select name="mediaFrame" value={formData.mediaFrame} onChange={handleChange}>{FRAME_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
+                            <div className="sidebar-field-row"><label>Frame size</label><select name="frameSize" value={formData.frameSize} onChange={handleChange}>{FRAME_SIZE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
+                            {formData.frameSize === 'custom' && <div className="media-customizer">
+                                <label className="media-size-control"><span>Display size <b>{formData.mediaWidth}%</b></span><input type="range" min="35" max="100" step="1" value={formData.mediaWidth} onChange={(event) => setFormData(prev => ({ ...prev, mediaWidth: Number(event.target.value) }))} aria-label="Image display size" /></label>
+                                <MediaCropControl
+                                    src={formData.coverImage}
+                                    file={coverFile}
+                                    images={entryImageCandidates}
+                                    cropX={formData.mediaCropX}
+                                    cropY={formData.mediaCropY}
+                                    zoom={formData.mediaZoom}
+                                    aspectRatio={formData.mediaAspectRatio}
+                                    onChange={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+                                />
+                            </div>}
                             <div className="sidebar-field-row">
                                 <label>Cover</label>
                                 <div style={{ flex: 1 }}>
