@@ -233,6 +233,7 @@ const EntryPreview = ({ post, mediaSettings }) => {
       <div className="entry-body" style={{
         ...(lineHeight ? { lineHeight } : {}),
         ...(post.bodySize ? { fontSize: `${post.bodySize}px` } : {}),
+        textAlign: post.textAlign || 'left',
         ...(entryFont ? { fontFamily: `'${entryFont}', serif` } : {})
       }}>
         {blocks.map(block => {

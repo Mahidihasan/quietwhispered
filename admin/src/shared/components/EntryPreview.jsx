@@ -239,6 +239,7 @@ const EntryPreview = ({ post, mediaSettings }) => {
       <div className="entry-body" style={{
         ...(lineHeight ? { lineHeight } : {}),
         ...(post.bodySize ? { fontSize: `${post.bodySize}px` } : {}),
+        textAlign: post.textAlign || 'left',
         fontFamily: bodyFont ? `'${bodyFont}', ${bodyFont === 'Caveat' ? 'cursive' : ['Special Elite', 'Courier Prime', 'Cutive Mono', 'Inconsolata', 'IBM Plex Mono', 'VT323'].includes(bodyFont) ? 'monospace' : 'serif'}` : 'var(--font-body)'
       }}>
         {blocks.map(block => {

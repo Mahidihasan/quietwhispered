@@ -142,7 +142,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
         coverImage: '', youtubeEmbedUrl: '', spotifyUrl: '', customAudioUrl: '',
         mood: '', imageUrls: [], lineHeight: 1.75, paperTexture: 'none',
         paperColor: '#f8f5f0', dividerColor: '#c8c4bc', mediaFrame: 'polaroid',
-        frameSize: 'md', mediaWidth: 90, mediaAspectRatio: '32 / 9', mediaZoom: 1, mediaCropX: 50, mediaCropY: 50, weather: '', energyLevel: 3, isFavorite: false,
+        frameSize: 'md', mediaWidth: 90, mediaAspectRatio: '32 / 9', mediaZoom: 1, mediaCropX: 50, mediaCropY: 50, textAlign: 'left', weather: '', energyLevel: 3, isFavorite: false,
         isPinned: false, privacy: 'public', sleepQuality: ''
     });
     const [tagInput, setTagInput] = useState('');
@@ -230,6 +230,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                 youtubeEmbedUrl: post.youtubeEmbedUrl || (post.type === 'video' ? post.media : '') || '',
                 customAudioUrl: post.customAudioUrl || '', mood: post.mood || '',
                 imageUrls: post.imageUrls || [], lineHeight: Number(post.lineHeight) || 1.75,
+                textAlign: post.textAlign || 'left',
                 paperTexture: post.paperTexture || 'none', paperColor: post.paperColor || '#f8f5f0',
                 dividerColor: post.dividerColor || '#c8c4bc', mediaFrame: post.mediaFrame || 'polaroid',
                 frameSize: post.frameSize || 'md', mediaWidth: post.mediaScale || (post.mediaWidth ? Math.min(100, Math.round(post.mediaWidth > 100 ? post.mediaWidth / 10 : post.mediaWidth)) : 90), mediaAspectRatio: post.mediaAspectRatio || '32 / 9', mediaZoom: post.mediaZoom || 1, mediaCropX: post.mediaCropX ?? 50, mediaCropY: post.mediaCropY ?? 50, weather: post.weather || '',
@@ -328,6 +329,7 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                 customAudioUrl: uploadedAudio, titleSize: Number(titleSize) || 32,
                 bodySize: Number(bodySize) || 18, lineHeight: Number(lineHeight) || 1.75,
                 titleFont: selectedTitleFont, bodyFont: selectedBodyFont, font: selectedTitleFont,
+                textAlign: formData.textAlign || 'left',
                 paperTexture: formData.paperTexture || 'none', paperColor: formData.paperColor || '#f8f5f0',
                 dividerColor: formData.dividerColor || '#c8c4bc', mediaFrame: formData.mediaFrame || 'polaroid',
                 frameSize: formData.frameSize || 'md', mediaScale: formData.frameSize === 'custom' ? Number(formData.mediaWidth) || 75 : null, mediaAspectRatio: formData.frameSize === 'custom' ? formData.mediaAspectRatio : null, mediaZoom: formData.frameSize === 'custom' ? Number(formData.mediaZoom) || 1 : null, mediaCropX: formData.frameSize === 'custom' ? Number(formData.mediaCropX ?? 50) : null, mediaCropY: formData.frameSize === 'custom' ? Number(formData.mediaCropY ?? 50) : null, weather: formData.weather || '',
@@ -499,7 +501,8 @@ const PostEditor = ({ post, mediaSettings, onClose, onSave, restoreBackup = true
                                         lineHeight={Number(lineHeight) || 1.75}
                                         textColor={fontColor}
                                         highlightColor={markColor}
-                                        textAlign="left"
+                                        textAlign={formData.textAlign || 'left'}
+                                        onTextAlignChange={(textAlign) => setFormData(prev => ({ ...prev, textAlign }))}
                                         onFontFamilyChange={(font) => {
                                             const family = font.match(/^['"]?([^,'"]+)/)?.[1]?.trim() || font;
                                             setSelectedBodyFont(family);

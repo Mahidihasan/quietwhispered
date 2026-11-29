@@ -237,6 +237,7 @@ const PostPage = ({ standalone = false }) => {
                 <div className="post-body" style={{
                     ...(lineHeight ? { lineHeight } : {}),
                     ...(post.bodySize ? { fontSize: `${post.bodySize}px` } : {}),
+                    textAlign: post.textAlign || 'left',
                     ...(bodyFont ? { fontFamily: `'${bodyFont}', ${['Special Elite', 'Courier Prime', 'Cutive Mono', 'Inconsolata', 'IBM Plex Mono', 'VT323'].includes(bodyFont) ? 'monospace' : bodyFont === 'Caveat' ? 'cursive' : 'serif'}` } : {})
                 }}>
                     <MarkdownRenderer 
