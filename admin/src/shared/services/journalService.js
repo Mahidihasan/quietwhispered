@@ -145,7 +145,10 @@ export const deleteEntry = async (id) => {
     return await removeEntry({ id });
   } catch (error) {
     if (error?.code === 'functions/not-found') {
-      throw new Error('The image delete service is not deployed. Deploy the Firebase deleteJournalEntry function and try again.');
+      // Keep post deletion available when the optional image-cleanup function
+      // has not been deployed. Firestore rules authorize the signed-in admin.
+      await deleteDoc(entryRef);
+      return { deleted: true, imagesDeleted: 0, imageCleanupUnavailable: true };
     }
     throw error;
   }

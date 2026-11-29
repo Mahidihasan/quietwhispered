@@ -48,7 +48,11 @@ exports.deleteJournalEntry = onCall({ secrets: [cloudinaryApiSecret] }, async (r
     throw new HttpsError('permission-denied', 'You cannot delete this entry.');
   }
 
-  const urls = new Set(snapshot.get('imageUrls') || []);
+  const urls = new Set([
+    ...(Array.isArray(snapshot.get('imageUrls')) ? snapshot.get('imageUrls') : []),
+    snapshot.get('media'),
+    snapshot.get('coverImage')
+  ].filter((url) => typeof url === 'string'));
   const body = String(snapshot.get('content') || '');
   for (const match of body.matchAll(/https?:\/\/[^\s)\]"']+/g)) {
     if (match[0].includes('cloudinary.com')) urls.add(match[0].replace(/[.,;]+$/, ''));
