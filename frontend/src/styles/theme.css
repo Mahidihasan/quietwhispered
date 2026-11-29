@@ -830,9 +830,11 @@ a:hover {
 /* Individual journal entry card on the home page.
    Has a left accent doodle border and bottom dash line. */
 .entry {
+  --entry-pad-left: 28px;
+  --entry-pad-right: 24px;
   position: relative;
   background: var(--bg-secondary);
-  padding: 22px 24px 22px 28px;
+  padding: 22px var(--entry-pad-right) 22px var(--entry-pad-left);
   scroll-margin-top: 90px;
   /* Offset for sticky navbar anchor */
   color: var(--text-primary);
@@ -1310,6 +1312,12 @@ a:hover {
   display: flex !important;
   justify-content: center !important;
   width: 100% !important;
+}
+
+.entry-media:has(> .media-card.media-frame-wide) {
+  width: calc(100% + var(--entry-pad-left) + var(--entry-pad-right) - 40px) !important;
+  max-width: none !important;
+  margin-left: calc(20px - var(--entry-pad-left)) !important;
 }
 
 .entry-media .media-card {
@@ -4767,7 +4775,9 @@ a:hover {
   }
 
   .entry {
-    padding: 16px 14px;
+    --entry-pad-left: 14px;
+    --entry-pad-right: 14px;
+    padding: 16px var(--entry-pad-right);
   }
 }
 

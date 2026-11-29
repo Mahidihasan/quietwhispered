@@ -31,7 +31,10 @@ const getCloudinaryPublicId = (url) => {
   }
 };
 
-exports.deleteJournalEntry = onCall({ secrets: [cloudinaryApiSecret] }, async (request) => {
+exports.deleteJournalEntry = onCall({
+  cors: ['https://quietwhispered-admin.vercel.app', 'https://quietwhispered.vercel.app'],
+  secrets: [cloudinaryApiSecret]
+}, async (request) => {
   if (!request.auth || request.auth.uid !== ADMIN_UID) {
     throw new HttpsError('permission-denied', 'Only the journal administrator can delete entries.');
   }

@@ -302,6 +302,15 @@
   max-width: 100%;
 }
 
+.media-frame-wide {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.entry-media:has(> .media-card.media-frame-wide) {
+  max-width: 100% !important;
+}
+
 /* ══════════════════════════════════════════════════════════
    MINIMAL ICON SET (SVG replacements for emoji)
    ══════════════════════════════════════════════════════════ */

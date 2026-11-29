@@ -144,9 +144,18 @@ export const deleteEntry = async (id) => {
   try {
     return await removeEntry({ id });
   } catch (error) {
-    if (error?.code === 'functions/not-found') {
-      // Keep post deletion available when the optional image-cleanup function
-      // has not been deployed. Firestore rules authorize the signed-in admin.
+    const callableUnavailable = [
+      'functions/not-found',
+      'functions/internal',
+      'functions/unavailable',
+      'internal',
+      'unavailable'
+    ].includes(error?.code);
+    if (callableUnavailable) {
+      // Keep post deletion available if the image-cleanup callable is missing
+      // or unreachable (including a CORS failure). Firestore rules still
+      // authorize the signed-in admin before the entry can be deleted.
+      console.warn('Image cleanup callable unavailable; deleting the post directly.', error);
       await deleteDoc(entryRef);
       return { deleted: true, imagesDeleted: 0, imageCleanupUnavailable: true };
     }

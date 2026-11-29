@@ -115,6 +115,7 @@ const FRAME_OPTIONS = [
 const FRAME_SIZE_OPTIONS = [
   { value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' },
   { value: 'lg', label: 'Large' }, { value: 'xl', label: 'Full width' },
+  { value: 'wide', label: 'Wide (match text width)' },
   { value: 'custom', label: 'Custom dimensions' },
 ];
 
