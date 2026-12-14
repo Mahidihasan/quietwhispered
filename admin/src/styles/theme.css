@@ -6269,3 +6269,23 @@ a:hover {
   object-fit: cover !important;
   object-position: var(--media-crop-position, 50% 50%) !important;
 }
+
+.wish-admin { display: grid; gap: 14px; padding: 8px 0; }
+.wish-public-toggle { display: flex; align-items: center; gap: 9px; color: var(--text-primary); }
+.wish-public-toggle input { accent-color: var(--accent); width: 17px; height: 17px; }
+.wish-admin-note { color: var(--text-muted); margin: -8px 0 0; font-size: 13px; }
+.wish-editor { display: grid; gap: 12px; padding: 18px; background: var(--bg-primary); border: 1px solid var(--border-light); }
+.wish-editor label { display: grid; gap: 5px; color: var(--text-secondary); }
+.wish-editor input, .wish-editor textarea, .wish-editor select { width: 100%; padding: 9px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-light); font: inherit; }
+.wish-editor-actions, .wish-admin-row { display: flex; align-items: center; gap: 8px; }
+.wish-admin-list { display: grid; gap: 6px; }
+.wish-admin-row { padding: 10px; border-bottom: 1px solid var(--border-light); }
+.wish-admin-row span { flex: 1; }
+.wish-icon-editor { display: grid; grid-template-columns: minmax(90px, 125px) minmax(150px, 1fr) 28px; align-items: end; gap: 8px; }
+.wish-editor .wish-icon-picker select { padding: 4px 7px; min-height: 30px; font-size: 13px; }
+.wish-editor .wish-icon-url input { padding: 5px 7px; min-height: 30px; font-size: 12px; }
+.wish-icon-preview { display: grid; width: 26px; height: 30px; place-items: center; color: var(--accent); font-size: 19px; }
+.wish-icon-preview img { width: 20px; height: 20px; object-fit: contain; }
+@media (max-width: 520px) { .wish-icon-editor { grid-template-columns: 95px minmax(110px, 1fr) 26px; gap: 6px; } }
+.wish-status-label { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.wish-status-label.is-complete { color: var(--accent); }

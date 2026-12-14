@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-
 const ArchiveSlideout = ({ posts, isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedYears, setExpandedYears] = useState({});

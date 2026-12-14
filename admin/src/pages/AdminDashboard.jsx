@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import useAuth from '../shared/hooks/useAuth';
 import { getPublicMediaSettings, saveMediaSettings } from '../shared/services/mediaSettingsService';
 import { resolvePostDate } from '../shared/utils/dateUtils';
+import { getWishList, saveWishList } from '../shared/services/wishListService';
 
 const TEXTURE_OPTIONS = [
   { value: 'none', label: 'None' },
@@ -83,6 +84,10 @@ const AdminDashboard = () => {
     const [showFilters, setShowFilters] = useState(false);
     const [viewMode, setViewMode] = useState('list');
     const [settingsTab, setSettingsTab] = useState('styles'); // 'styles' | 'quote'
+    const [wishes, setWishes] = useState([]);
+    const [wishDraft, setWishDraft] = useState(null);
+    const [wishSaving, setWishSaving] = useState(false);
+    const [wishListPublic, setWishListPublic] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const filtersRef = useRef(null);
     const settingsTouchStart = useRef(null);
@@ -138,6 +143,7 @@ const AdminDashboard = () => {
         try {
             const settings = await getPublicMediaSettings();
             setMediaSettings(settings);
+            setWishListPublic(Boolean(settings?.wishListPublic));
             if (settings) {
                 setSettingsForm({
                     paperTexture: settings.paperTexture || 'none',
@@ -157,6 +163,35 @@ const AdminDashboard = () => {
             console.error('Error loading media settings:', error);
         }
     }, []);
+
+    const loadWishes = useCallback(async () => {
+        try { const data = await getWishList(); setWishes(data.wishes || []); }
+        catch (error) { console.error('Error loading wish list:', error); }
+    }, []);
+
+    const persistWishes = async (nextWishes) => {
+        setWishSaving(true);
+        try {
+            await saveWishList(nextWishes);
+            setWishes(nextWishes);
+            setWishDraft(null);
+        } catch (error) { alert(error?.message || 'Could not save the bucket list.'); }
+        finally { setWishSaving(false); }
+    };
+
+    const handleWishListVisibility = async (isPublic) => {
+        setWishSaving(true);
+        try {
+            await saveMediaSettings({ wishListPublic: isPublic });
+            setWishListPublic(isPublic);
+            setMediaSettings((current) => ({ ...(current || {}), wishListPublic: isPublic }));
+        } catch (error) {
+            console.error('Error updating bucket list visibility:', error);
+            alert(error?.message || 'Could not update bucket list visibility.');
+        } finally {
+            setWishSaving(false);
+        }
+    };
 
     const handleSaveSettings = async (e) => {
         e.preventDefault();
@@ -182,7 +217,8 @@ const AdminDashboard = () => {
         fetchAllPosts();
         loadQuote();
         loadMediaSettings();
-    }, [authLoading, user, fetchAllPosts, loadQuote, loadMediaSettings, navigate]);
+        loadWishes();
+    }, [authLoading, user, fetchAllPosts, loadQuote, loadMediaSettings, loadWishes, navigate]);
 
     useEffect(() => {
         let filtered = [...posts];
@@ -655,6 +691,9 @@ const AdminDashboard = () => {
                             <FiMessageSquare aria-hidden="true" />
                             <span>Quote</span>
                         </button>
+                        <button type="button" className={`settings-tab-btn ${settingsTab === 'wishes' ? 'active' : ''}`} onClick={() => setSettingsTab('wishes')} role="tab" aria-selected={settingsTab === 'wishes'}>
+                            <span>Bucket list</span>
+                        </button>
                     </div>
 
                     <div
@@ -833,6 +872,25 @@ const AdminDashboard = () => {
                                 <FiSave aria-hidden="true" /> {quoteSaving ? 'Saving…' : 'Save'}
                             </button>
                         </form>
+                    )}
+                    {settingsTab === 'wishes' && (
+                        <section className="wish-admin">
+                            <label className="wish-public-toggle"><input type="checkbox" checked={wishListPublic} onChange={(e) => handleWishListVisibility(e.target.checked)} disabled={wishSaving} /> Show the bucket list on the public journal</label>
+                            <p className="wish-admin-note">When turned off, visitors cannot open or read the wishes.</p>
+                            <button type="button" className="btn-primary" onClick={() => setWishDraft({ id: String(Date.now()), icon: '✦', title: '', description: '' })}><FiPlus /> Add a wish</button>
+                            {wishDraft && <form className="wish-editor" onSubmit={(e) => { e.preventDefault(); if (/^https?:/i.test(wishDraft.icon || '') && !/^https:\/\//i.test(wishDraft.icon)) { alert('Custom icons must use an HTTPS URL.'); return; } const next = wishes.some(w => w.id === wishDraft.id) ? wishes.map(w => w.id === wishDraft.id ? wishDraft : w) : [...wishes, wishDraft]; persistWishes(next); }}>
+                                <div className="wish-icon-editor">
+                                    <label className="wish-icon-picker">Icon<select value={/^https?:/i.test(wishDraft.icon || '') || !wishDraft.icon ? 'custom' : wishDraft.icon} onChange={e => setWishDraft({ ...wishDraft, icon: e.target.value === 'custom' ? (/^https:\/\//i.test(wishDraft.icon || '') ? wishDraft.icon : '') : e.target.value })}>{['✦','♡','☾','✿','☆','custom'].map(icon => <option key={icon} value={icon}>{icon === 'custom' ? 'Custom SVG' : icon}</option>)}</select></label>
+                                    {(/^https?:/i.test(wishDraft.icon || '') || !wishDraft.icon) && <label className="wish-icon-url">SVG URL<input type="url" value={wishDraft.icon || ''} onChange={e => setWishDraft({ ...wishDraft, icon: e.target.value })} placeholder="https://…/icon.svg" /></label>}
+                                    <span className="wish-icon-preview" aria-label="Icon preview">{/^https:\/\//i.test(wishDraft.icon || '') ? <img src={wishDraft.icon} alt="" /> : (wishDraft.icon || '✦')}</span>
+                                </div>
+                                <label>Title<input required maxLength="70" value={wishDraft.title} onChange={e => setWishDraft({ ...wishDraft, title: e.target.value })} placeholder="A small wish" /></label>
+                                <label>Description<textarea maxLength="220" rows="3" value={wishDraft.description} onChange={e => setWishDraft({ ...wishDraft, description: e.target.value })} placeholder="A little detail (optional)" /></label>
+                                <label>Status<select value={wishDraft.status || (wishDraft.completed ? 'Complete' : 'Incomplete')} onChange={e => setWishDraft({ ...wishDraft, status: e.target.value })}><option value="Incomplete">Incomplete</option><option value="Complete">Complete</option></select></label>
+                                <div className="wish-editor-actions"><button type="submit" className="btn-primary" disabled={wishSaving}>{wishSaving ? 'Saving…' : 'Save wish'}</button><button type="button" className="btn-secondary" onClick={() => setWishDraft(null)}>Cancel</button></div>
+                            </form>}
+                            <div className="wish-admin-list">{wishes.map(wish => <div className="wish-admin-row" key={wish.id}><span>{wish.icon}　{wish.title}</span><small className={`wish-status-label ${(wish.status || (wish.completed ? 'Complete' : 'Incomplete')) === 'Complete' ? 'is-complete' : ''}`}>{wish.status || (wish.completed ? 'Complete' : 'Incomplete')}</small><button type="button" className="post-action-btn" onClick={() => setWishDraft({ ...wish })} aria-label={`Edit ${wish.title}`}><FiEdit2 /></button><button type="button" className="post-action-btn delete" onClick={() => { if (window.confirm(`Delete “${wish.title}”?`)) persistWishes(wishes.filter(w => w.id !== wish.id)); }} aria-label={`Delete ${wish.title}`}><FiTrash2 /></button></div>)}</div>
+                        </section>
                     )}
                     </div>
                 </div>

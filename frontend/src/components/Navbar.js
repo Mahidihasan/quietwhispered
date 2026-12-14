@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import ArchiveSlideout from './ArchiveSlideout';
+import { FiHeart } from 'react-icons/fi';
 
-const Navbar = ({ onNewPost, posts = [], hideArchive = false }) => {
+const Navbar = ({ onNewPost, posts = [], hideArchive = false, wishListPublic = false }) => {
     const [isArchiveOpen, setIsArchiveOpen] = useState(false);
     const archiveRef = useRef(null);
 
@@ -42,6 +43,7 @@ const Navbar = ({ onNewPost, posts = [], hideArchive = false }) => {
                             Archive
                         </button>
                     )}
+                    {!hideArchive && wishListPublic && <Link to="/bucket-list" className="nav-button-archive nav-bucket-link" aria-label="Bucket list" title="Bucket list"><FiHeart aria-hidden="true" /></Link>}
                     {onNewPost && (
                         <button 
                             className="nav-button" 

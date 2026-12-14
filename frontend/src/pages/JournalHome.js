@@ -6,7 +6,7 @@ import { subscribeToMediaSettings } from '../shared/services/mediaSettingsServic
 import useAuth from '../shared/hooks/useAuth';
 import { buildAdminAppUrl } from '../shared/config';
 
-const JournalHome = ({ onPostsChange }) => {
+const JournalHome = ({ onPostsChange, onSettingsChange }) => {
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -48,9 +48,10 @@ const JournalHome = ({ onPostsChange }) => {
   useEffect(() => {
     const unsubscribe = subscribeToMediaSettings((settings) => {
       setMediaSettings(settings);
+      onSettingsChange?.(settings);
     });
     return () => unsubscribe();
-  }, []);
+  }, [onSettingsChange]);
 
   useEffect(() => {
     fetchQuote();
