@@ -40,6 +40,7 @@ const DEFAULT_SETTINGS = {
   bodyFont: 'Newsreader',
   entryFont: 'Caveat',
   enabled: true,
+  inboxEnabled: false,
   updatedAt: null
 };
 

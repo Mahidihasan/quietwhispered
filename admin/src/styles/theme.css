@@ -6271,6 +6271,14 @@ a:hover {
 }
 
 .wish-admin { display: grid; gap: 14px; padding: 8px 0; }
+.inbox-admin { display: grid; gap: 14px; padding: 8px 0; }
+.inbox-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inbox-share-row code { flex: 1; overflow-wrap: anywhere; padding: 9px; background: var(--bg-primary); }
+.inbox-letter-list { display: grid; gap: 10px; }
+.inbox-letter { position: relative; padding: 14px 44px 14px 14px; background: var(--bg-primary); border: 1px solid var(--border-light); }
+.inbox-letter p { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.inbox-letter small { color: var(--text-muted); }
+.inbox-letter .post-action-btn { position: absolute; top: 8px; right: 8px; }
 .wish-public-toggle { display: flex; align-items: center; gap: 9px; color: var(--text-primary); }
 .wish-public-toggle input { accent-color: var(--accent); width: 17px; height: 17px; }
 .wish-admin-note { color: var(--text-muted); margin: -8px 0 0; font-size: 13px; }

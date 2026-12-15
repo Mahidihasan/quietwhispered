@@ -24,5 +24,21 @@ service cloud.firestore {
                   || (docId == "main" && get(/databases/$(database)/documents/appSettings/global-media-settings).data.wishListPublic == true);
       allow write: if request.auth != null && request.auth.uid == "P8XDi8J7v1ffk8Cd882QFsPw5fh2";
     }
+
+    match /inboxLetters/{docId} {
+      allow create: if get(/databases/$(database)/documents/appSettings/global-media-settings).data.inboxEnabled == true
+                    && request.resource.data.keys().hasOnly(['message', 'createdAt'])
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() > 0
+                    && request.resource.data.message.size() <= 3000
+                    && request.resource.data.createdAt == request.time
+                    && !request.resource.data.message.matches('(?is).*https?://.*')
+                    && !request.resource.data.message.matches('(?is).*www\\..*')
+                    && !request.resource.data.message.matches('(?is).*<[^>]*>.*')
+                    && !request.resource.data.message.matches('(?is).*(curl|wget|powershell|cmd\\.exe|rm\\s+-rf).*');
+      allow read, delete: if request.auth != null
+                          && request.auth.uid == "P8XDi8J7v1ffk8Cd882QFsPw5fh2";
+      allow update: if false;
+    }
   }
 }

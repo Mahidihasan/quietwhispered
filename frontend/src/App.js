@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import JournalHome from './pages/JournalHome';
 import PostPage from './pages/PostPage';
 import WishListPage from './pages/WishListPage';
+import WriteLetterPage from './pages/WriteLetterPage';
 import { firebaseInitError } from './shared/firebase';
 
 function AppContent() {
@@ -13,11 +14,12 @@ function AppContent() {
     const [journalSettings, setJournalSettings] = useState({});
     const location = useLocation();
     const isStandaloneShare = location.pathname.startsWith('/share/');
-    const hideJournalNavigation = isStandaloneShare || location.pathname !== '/';
+    const isIsolatedPage = isStandaloneShare || location.pathname === '/write';
+    const hideJournalNavigation = isIsolatedPage || location.pathname !== '/';
 
     return (
         <div className="App">
-            <Navbar posts={posts} hideArchive={hideJournalNavigation} wishListPublic={journalSettings.wishListPublic} />
+            {!isIsolatedPage && <Navbar posts={posts} hideArchive={hideJournalNavigation} wishListPublic={journalSettings.wishListPublic} />}
             {firebaseInitError && (
                 <div className="error-state">
                     <h3>Firebase configuration issue</h3>
@@ -38,6 +40,7 @@ function AppContent() {
                     element={<PostPage standalone />}
                 />
                 <Route path="/bucket-list" element={<WishListPage />} />
+                <Route path="/write" element={<WriteLetterPage />} />
             </Routes>
         </div>
     );
