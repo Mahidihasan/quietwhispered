@@ -6272,6 +6272,9 @@ a:hover {
 
 .wish-admin { display: grid; gap: 14px; padding: 8px 0; }
 .inbox-admin { display: grid; gap: 14px; padding: 8px 0; }
+.admin-inbox-page .admin-panel { margin-bottom: 28px; }
+.admin-inbox-page .panel-header h2, .inbox-section-heading h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 18px; }
+.inbox-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--border-light); }
 .inbox-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .inbox-share-row code { flex: 1; overflow-wrap: anywhere; padding: 9px; background: var(--bg-primary); }
 .inbox-letter-list { display: grid; gap: 10px; }

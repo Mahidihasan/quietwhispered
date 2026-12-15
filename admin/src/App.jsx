@@ -4,6 +4,7 @@ import { firebaseInitError } from './shared/firebase';
 import useAuth from './shared/hooks/useAuth';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminInbox from './pages/AdminInbox';
 
 const ProtectedRoute = ({ children, user, loading }) => {
   if (loading) {
@@ -39,6 +40,14 @@ function App() {
             element={
               <ProtectedRoute user={user} loading={loading}>
                 <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/inbox"
+            element={
+              <ProtectedRoute user={user} loading={loading}>
+                <AdminInbox />
               </ProtectedRoute>
             }
           />

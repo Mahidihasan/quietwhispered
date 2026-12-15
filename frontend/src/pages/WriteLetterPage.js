@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FiSend } from 'react-icons/fi';
 import { submitLetter } from '../shared/services/letterService';
 import { getPublicMediaSettings } from '../shared/services/mediaSettingsService';
+
+const countWords = (value) => value.trim() ? value.trim().split(/\s+/).length : 0;
 
 export default function WriteLetterPage() {
   const [message, setMessage] = useState('');
@@ -9,7 +11,7 @@ export default function WriteLetterPage() {
   const [status, setStatus] = useState('');
   const [enabled, setEnabled] = useState(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getPublicMediaSettings(true).then((settings) => setEnabled(Boolean(settings.inboxEnabled))).catch(() => setEnabled(false));
   }, []);
 
@@ -20,7 +22,7 @@ export default function WriteLetterPage() {
     try {
       await submitLetter(message);
       setMessage('');
-      setStatus('Your letter has been sent. Thank you for writing.');
+      setStatus('Letter sent successfully.');
     } catch (error) {
       setStatus(error.message || 'Your letter could not be sent.');
     } finally {
@@ -30,13 +32,13 @@ export default function WriteLetterPage() {
 
   return <main className="letter-page">
     <section className="letter-card">
-      <span className="letter-eyebrow">A quiet place to write</span>
-      <h1>Write a letter</h1>
-      <p>Your note will be delivered privately to the journal owner.</p>
-      {enabled === null ? <p role="status">Checking whether letters are being accepted…</p> : !enabled ? <p role="status">The letter inbox is closed right now.</p> : <form onSubmit={handleSubmit}>
-        <label htmlFor="letter-message">Your letter</label>
-        <textarea id="letter-message" value={message} onChange={(event) => setMessage(event.target.value)} maxLength={3000} minLength={1} required rows={12} placeholder="Write your thoughts here…" />
-        <div className="letter-form-footer"><span>{message.length}/3000</span><button type="submit" disabled={busy || !message.trim()}><FiSend aria-hidden="true" /> {busy ? 'Sending…' : 'Send letter'}</button></div>
+      <h1>Write anonymously</h1>
+      <p className="letter-intro">Send a private letter without adding your name.</p>
+      {enabled === null ? <p className="letter-closed" role="status">Checking whether letters are being accepted...</p> : !enabled ? <p className="letter-closed" role="status">The letter box is resting for now.</p> : <form onSubmit={handleSubmit}>
+        <div className="letter-paper">
+          <textarea id="letter-message" aria-label="Write your anonymous letter" value={message} onChange={(event) => { if (countWords(event.target.value) <= 250) setMessage(event.target.value); }} maxLength={5000} minLength={1} required rows={10} placeholder="Write whatever is on your heart..." disabled={busy} />
+        </div>
+        <div className="letter-form-footer"><span>{countWords(message)} / 250 words</span><button className="letter-send-button" type="submit" aria-label="Send letter" title="Send letter" disabled={busy || !message.trim()}><FiSend aria-hidden="true" /><span>Send</span></button></div>
       </form>}
       <p className="letter-status" role="status">{status}</p>
     </section>

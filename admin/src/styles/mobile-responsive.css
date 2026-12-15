@@ -168,11 +168,12 @@
     flex-direction: row;
     gap: 6px;
     margin-bottom: 12px;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .settings-tab-btn {
-    flex: 1;
+    flex: 0 0 auto;
     width: auto;
     min-height: 40px;
     border: 0;

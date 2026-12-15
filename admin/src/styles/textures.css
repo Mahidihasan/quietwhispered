@@ -385,10 +385,15 @@
 
 .settings-tabs {
   display: flex;
+  flex-wrap: nowrap;
   gap: 6px;
   margin-bottom: 14px;
   padding: 3px;
   width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
   background: var(--bg-primary);
   border: 1px solid var(--border-light);
   border-radius: 7px;
@@ -396,6 +401,7 @@
 
 .settings-tab-btn {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 7px;

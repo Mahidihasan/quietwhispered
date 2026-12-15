@@ -6,15 +6,12 @@ import Icon from '../components/Icon';
 import { getAllEntries, deleteEntry, uploadImage } from '../shared/services/journalService';
 import { getQuote, saveQuote } from '../shared/services/quoteService';
 import { signOutUser } from '../shared/services/authService';
-import { FiLogOut, FiFilter, FiImage, FiX, FiPlus, FiEdit2, FiTrash2, FiGrid, FiList, FiSearch, FiSliders, FiMessageSquare, FiSave, FiInbox, FiCopy } from 'react-icons/fi';
+import { FiLogOut, FiFilter, FiImage, FiX, FiPlus, FiEdit2, FiTrash2, FiGrid, FiList, FiSearch, FiSliders, FiMessageSquare, FiSave, FiInbox } from 'react-icons/fi';
 import { format } from 'date-fns';
 import useAuth from '../shared/hooks/useAuth';
 import { getPublicMediaSettings, saveMediaSettings } from '../shared/services/mediaSettingsService';
 import { resolvePostDate } from '../shared/utils/dateUtils';
 import { getWishList, saveWishList } from '../shared/services/wishListService';
-import { deleteInboxLetter, getInboxLetters } from '../shared/services/inboxService';
-
-const PUBLIC_JOURNAL_URL = (process.env.REACT_APP_PUBLIC_SITE_URL || 'https://quietwhispered.vercel.app').replace(/\/$/, '');
 
 const TEXTURE_OPTIONS = [
   { value: 'none', label: 'None' },
@@ -91,9 +88,6 @@ const AdminDashboard = () => {
     const [wishDraft, setWishDraft] = useState(null);
     const [wishSaving, setWishSaving] = useState(false);
     const [wishListPublic, setWishListPublic] = useState(false);
-    const [inboxEnabled, setInboxEnabled] = useState(false);
-    const [inboxLetters, setInboxLetters] = useState([]);
-    const [inboxLoading, setInboxLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const filtersRef = useRef(null);
     const settingsTouchStart = useRef(null);
@@ -150,7 +144,6 @@ const AdminDashboard = () => {
             const settings = await getPublicMediaSettings();
             setMediaSettings(settings);
             setWishListPublic(Boolean(settings?.wishListPublic));
-            setInboxEnabled(Boolean(settings?.inboxEnabled));
             if (settings) {
                 setSettingsForm({
                     paperTexture: settings.paperTexture || 'none',
@@ -175,23 +168,6 @@ const AdminDashboard = () => {
         try { const data = await getWishList(); setWishes(data.wishes || []); }
         catch (error) { console.error('Error loading wish list:', error); }
     }, []);
-
-    const loadInbox = useCallback(async () => {
-        setInboxLoading(true);
-        try { setInboxLetters(await getInboxLetters()); }
-        catch (error) { console.error('Error loading inbox:', error); }
-        finally { setInboxLoading(false); }
-    }, []);
-
-    const handleInboxVisibility = async (enabled) => {
-        setWishSaving(true);
-        try {
-            await saveMediaSettings({ inboxEnabled: enabled });
-            setInboxEnabled(enabled);
-            setMediaSettings((current) => ({ ...(current || {}), inboxEnabled: enabled }));
-        } catch (error) { alert(error?.message || 'Could not update the inbox.'); }
-        finally { setWishSaving(false); }
-    };
 
     const persistWishes = async (nextWishes) => {
         setWishSaving(true);
@@ -242,8 +218,7 @@ const AdminDashboard = () => {
         loadQuote();
         loadMediaSettings();
         loadWishes();
-        loadInbox();
-    }, [authLoading, user, fetchAllPosts, loadQuote, loadMediaSettings, loadWishes, loadInbox, navigate]);
+    }, [authLoading, user, fetchAllPosts, loadQuote, loadMediaSettings, loadWishes, navigate]);
 
     useEffect(() => {
         let filtered = [...posts];
@@ -719,8 +694,8 @@ const AdminDashboard = () => {
                         <button type="button" className={`settings-tab-btn ${settingsTab === 'wishes' ? 'active' : ''}`} onClick={() => setSettingsTab('wishes')} role="tab" aria-selected={settingsTab === 'wishes'}>
                             <span>Bucket list</span>
                         </button>
-                        <button type="button" className={`settings-tab-btn ${settingsTab === 'inbox' ? 'active' : ''}`} onClick={() => { setSettingsTab('inbox'); loadInbox(); }} role="tab" aria-selected={settingsTab === 'inbox'} aria-label={`Inbox, ${inboxLetters.length} letters`} title="Inbox">
-                            <FiInbox aria-hidden="true" /><span>Inbox{inboxLetters.length ? ` (${inboxLetters.length})` : ''}</span>
+                        <button type="button" className="settings-tab-btn" onClick={() => navigate('/inbox')} aria-label="Open inbox" title="Inbox">
+                            <FiInbox aria-hidden="true" /><span>Inbox</span>
                         </button>
                     </div>
 
@@ -918,14 +893,6 @@ const AdminDashboard = () => {
                                 <div className="wish-editor-actions"><button type="submit" className="btn-primary" disabled={wishSaving}>{wishSaving ? 'Saving…' : 'Save wish'}</button><button type="button" className="btn-secondary" onClick={() => setWishDraft(null)}>Cancel</button></div>
                             </form>}
                             <div className="wish-admin-list">{wishes.map(wish => <div className="wish-admin-row" key={wish.id}><span>{wish.icon}　{wish.title}</span><small className={`wish-status-label ${(wish.status || (wish.completed ? 'Complete' : 'Incomplete')) === 'Complete' ? 'is-complete' : ''}`}>{wish.status || (wish.completed ? 'Complete' : 'Incomplete')}</small><button type="button" className="post-action-btn" onClick={() => setWishDraft({ ...wish })} aria-label={`Edit ${wish.title}`}><FiEdit2 /></button><button type="button" className="post-action-btn delete" onClick={() => { if (window.confirm(`Delete “${wish.title}”?`)) persistWishes(wishes.filter(w => w.id !== wish.id)); }} aria-label={`Delete ${wish.title}`}><FiTrash2 /></button></div>)}</div>
-                        </section>
-                    )}
-                    {settingsTab === 'inbox' && (
-                        <section className="inbox-admin">
-                            <label className="wish-public-toggle"><input type="checkbox" checked={inboxEnabled} onChange={(e) => handleInboxVisibility(e.target.checked)} disabled={wishSaving} /> Open the public letter inbox</label>
-                            <p className="wish-admin-note">When closed, the public page cannot accept letters. Share this link only while the inbox is open:</p>
-                            <div className="inbox-share-row"><code>{`${PUBLIC_JOURNAL_URL}/write`}</code><button type="button" className="btn-secondary" onClick={() => navigator.clipboard?.writeText(`${PUBLIC_JOURNAL_URL}/write`)} aria-label="Copy letter link"><FiCopy /> Copy link</button></div>
-                            {inboxLoading ? <p>Loading letters…</p> : inboxLetters.length ? <div className="inbox-letter-list">{inboxLetters.map((letter) => <article className="inbox-letter" key={letter.id}><p>{letter.message}</p><small>{letter.createdAt ? format(letter.createdAt, 'PPpp') : 'Just received'}</small><button type="button" className="post-action-btn delete" onClick={async () => { if (!window.confirm('Delete this letter?')) return; await deleteInboxLetter(letter.id); setInboxLetters((items) => items.filter((item) => item.id !== letter.id)); }} aria-label="Delete letter"><FiTrash2 /></button></article>)}</div> : <p className="wish-admin-note">No letters yet.</p>}
                         </section>
                     )}
                     </div>
