@@ -14,6 +14,8 @@ import { resolvePostDate } from '../shared/utils/dateUtils';
 import { getWishList, saveWishList } from '../shared/services/wishListService';
 import { deleteInboxLetter, getInboxLetters } from '../shared/services/inboxService';
 
+const PUBLIC_JOURNAL_URL = (process.env.REACT_APP_PUBLIC_SITE_URL || 'https://quietwhispered.vercel.app').replace(/\/$/, '');
+
 const TEXTURE_OPTIONS = [
   { value: 'none', label: 'None' },
   { value: 'vellum', label: 'Vellum' },
@@ -922,7 +924,7 @@ const AdminDashboard = () => {
                         <section className="inbox-admin">
                             <label className="wish-public-toggle"><input type="checkbox" checked={inboxEnabled} onChange={(e) => handleInboxVisibility(e.target.checked)} disabled={wishSaving} /> Open the public letter inbox</label>
                             <p className="wish-admin-note">When closed, the public page cannot accept letters. Share this link only while the inbox is open:</p>
-                            <div className="inbox-share-row"><code>{`${process.env.REACT_APP_PUBLIC_SITE_URL || window.location.origin.replace('//admin.', '//')}/write`}</code><button type="button" className="btn-secondary" onClick={() => navigator.clipboard?.writeText(`${process.env.REACT_APP_PUBLIC_SITE_URL || window.location.origin.replace('//admin.', '//')}/write`)} aria-label="Copy letter link"><FiCopy /> Copy link</button></div>
+                            <div className="inbox-share-row"><code>{`${PUBLIC_JOURNAL_URL}/write`}</code><button type="button" className="btn-secondary" onClick={() => navigator.clipboard?.writeText(`${PUBLIC_JOURNAL_URL}/write`)} aria-label="Copy letter link"><FiCopy /> Copy link</button></div>
                             {inboxLoading ? <p>Loading letters…</p> : inboxLetters.length ? <div className="inbox-letter-list">{inboxLetters.map((letter) => <article className="inbox-letter" key={letter.id}><p>{letter.message}</p><small>{letter.createdAt ? format(letter.createdAt, 'PPpp') : 'Just received'}</small><button type="button" className="post-action-btn delete" onClick={async () => { if (!window.confirm('Delete this letter?')) return; await deleteInboxLetter(letter.id); setInboxLetters((items) => items.filter((item) => item.id !== letter.id)); }} aria-label="Delete letter"><FiTrash2 /></button></article>)}</div> : <p className="wish-admin-note">No letters yet.</p>}
                         </section>
                     )}
