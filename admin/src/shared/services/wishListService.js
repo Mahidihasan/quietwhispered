@@ -11,5 +11,17 @@ export const getWishList = async () => {
 
 export const saveWishList = async (wishes) => {
   if (!auth?.currentUser) throw new Error('Sign in to manage the wish list.');
-  await setDoc(wishListRef(), { wishes, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid });
+  try {
+    await setDoc(wishListRef(), { wishes, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid });
+  } catch (error) {
+    if (error?.code === 'permission-denied') {
+      const projectId = db?.app?.options?.projectId || 'unknown';
+      throw new Error(
+        `Firestore denied saving the wish list. This app is connected to project "${projectId}" ` +
+        `and signed in as UID "${auth.currentUser.uid}". The deployed wish-list rule must allow that UID in that project.`,
+        { cause: error }
+      );
+    }
+    throw error;
+  }
 };

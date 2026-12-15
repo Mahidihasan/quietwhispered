@@ -885,7 +885,7 @@ const AdminDashboard = () => {
                                     <span className="wish-icon-preview" aria-label="Icon preview">{/^https:\/\//i.test(wishDraft.icon || '') ? <img src={wishDraft.icon} alt="" /> : (wishDraft.icon || '✦')}</span>
                                 </div>
                                 <label>Title<input required maxLength="70" value={wishDraft.title} onChange={e => setWishDraft({ ...wishDraft, title: e.target.value })} placeholder="A small wish" /></label>
-                                <label>Description<textarea maxLength="220" rows="3" value={wishDraft.description} onChange={e => setWishDraft({ ...wishDraft, description: e.target.value })} placeholder="A little detail (optional)" /></label>
+                                <label>Description<textarea rows="3" value={wishDraft.description} onChange={e => setWishDraft({ ...wishDraft, description: e.target.value })} placeholder="A little detail (optional)" /></label>
                                 <label>Status<select value={wishDraft.status || (wishDraft.completed ? 'Complete' : 'Incomplete')} onChange={e => setWishDraft({ ...wishDraft, status: e.target.value })}><option value="Incomplete">Incomplete</option><option value="Complete">Complete</option></select></label>
                                 <div className="wish-editor-actions"><button type="submit" className="btn-primary" disabled={wishSaving}>{wishSaving ? 'Saving…' : 'Save wish'}</button><button type="button" className="btn-secondary" onClick={() => setWishDraft(null)}>Cancel</button></div>
                             </form>}
